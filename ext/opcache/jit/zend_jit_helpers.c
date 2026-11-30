@@ -2650,9 +2650,13 @@ static void ZEND_FASTCALL zend_jit_nan_coerced_to_type_warning(void)
 	zend_nan_coerced_to_type_warning(_IS_BOOL);
 }
 
-static void ZEND_FASTCALL zend_jit_invalid_property_read(zval *container, const char *property_name)
+static void ZEND_FASTCALL zend_jit_invalid_property_read(zval *container, zval *property)
 {
-	zend_error(E_WARNING, "Attempt to read property \"%s\" on %s", property_name, zend_zval_value_name(container));
+	if (Z_TYPE_P(container) == IS_ARRAY) {
+		zend_wrong_property_read(container, property);
+		return;
+	}
+	zend_error(E_WARNING, "Attempt to read property \"%s\" on %s", Z_STRVAL_P(property), zend_zval_value_name(container));
 }
 
 static void ZEND_FASTCALL zend_jit_invalid_property_write(zval *container, zend_string *property_name)

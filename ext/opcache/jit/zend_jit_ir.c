@@ -14608,7 +14608,7 @@ static int zend_jit_fetch_obj(zend_jit_ctx         *jit,
 						jit_set_Z_TYPE_INFO(jit, res_addr, _IS_ERROR);
 					} else {
 						ir_CALL_2(IR_VOID, ir_CONST_FC_FUNC(zend_jit_invalid_property_read),
-							op1_ref, ir_CONST_ADDR(Z_STRVAL_P(member)));
+							op1_ref, ir_CONST_ADDR(member));
 						jit_set_Z_TYPE_INFO(jit, res_addr, IS_NULL);
 					}
 				} else {

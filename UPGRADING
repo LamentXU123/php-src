@@ -95,6 +95,10 @@ PHP 8.7 UPGRADE NOTES
 2. New Features
 ========================================
 
+- Core:
+  . The warning for reading a property on an array now suggests array access,
+    such as ["name"] for $row->name.
+
 - Curl:
   . Multiple files can now be uploaded with the same field name by passing an
     array of CURLFile or CURLStringFile objects to CURLOPT_POSTFIELDS.

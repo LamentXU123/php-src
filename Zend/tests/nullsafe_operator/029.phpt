@@ -6,6 +6,6 @@ Refcount of constant LHS with nullsafe operator
 __DIR__?->a;
 ?>
 --EXPECTF--
-Warning: Attempt to read property "a" on array in %s on line %d
+Warning: Attempt to read property "a" on array, use ["a"] to look up the key in %s on line %d
 
 Warning: Attempt to read property "a" on string in %s on line %d

@@ -13,4 +13,4 @@ class y {
 --EXPECTF--
 Warning: Undefined array key 2 in %s on line %d
 
-Warning: Attempt to read property "y" on array in %s on line %d
+Warning: Attempt to read property "y" on array, use ["y"] to look up the key in %s on line %d

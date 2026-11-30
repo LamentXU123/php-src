@@ -87,7 +87,16 @@ ZEND_API ZEND_COLD void zend_wrong_property_read(const zval *object, zval *prope
 {
 	zend_string *tmp_property_name;
 	zend_string *property_name = zval_get_tmp_string(property, &tmp_property_name);
-	zend_error(E_WARNING, "Attempt to read property \"%pS\" on %s", property_name, zend_zval_value_name(object));
+	bool is_array = Z_TYPE_P(object) == IS_ARRAY;
+	if (is_array && !EG(exception)
+			&& strcspn(ZSTR_VAL(property_name), "\"\\$\r\n\t") == ZSTR_LEN(property_name)) {
+		zend_error(E_WARNING, "Attempt to read property \"%pS\" on array, use [\"%pS\"] to look up the key",
+			property_name, property_name);
+	} else {
+		zend_error(E_WARNING, "Attempt to read property \"%pS\" on %s%s",
+			property_name, zend_zval_value_name(object),
+			is_array ? ", use [] to access array keys" : "");
+	}
 	zend_tmp_string_release(tmp_property_name);
 }
 
