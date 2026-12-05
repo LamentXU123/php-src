@@ -3966,6 +3966,21 @@ static uint32_t zend_compile_args_ex(
 			}
 		}
 
+		if (arg->kind == ZEND_AST_FORWARD_ARG) {
+			ZEND_ASSERT(!arg_name && !is_call_partial);
+			znode var;
+			if (arg->child[0]) {
+				zend_compile_expr(&var, arg->child[0]);
+				ZEND_ASSERT(var.op_type == IS_CV);
+			}
+			opline = zend_emit_op(NULL, ZEND_SEND_FORWARD_ARG, arg->child[0] ? &var : NULL, NULL);
+			opline->op2.num = arg_num;
+			opline->result.var = EX_NUM_TO_VAR(arg_num - 1);
+			CG(active_op_array)->fn_flags2 |= ZEND_ACC2_FORWARD_ARG_OMISSIONS;
+			may_have_undef = true;
+			continue;
+		}
+
 		if (arg->kind == ZEND_AST_PLACEHOLDER_ARG) {
 			if (uses_arg_unpack) {
 				zend_error_noreturn(E_COMPILE_ERROR,
@@ -4140,7 +4155,7 @@ ZEND_API uint8_t zend_get_call_op(const zend_op *init_op, const zend_function *f
 		ZEND_ASSERT(!(fbc->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE));
 		if (fbc->type == ZEND_INTERNAL_FUNCTION && !(CG(compiler_options) & ZEND_COMPILE_IGNORE_INTERNAL_FUNCTIONS)) {
 			if (init_op->opcode == ZEND_INIT_FCALL && !zend_execute_internal) {
-				if (!(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|no_discard))) {
+				if (!(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|no_discard))) {
 					return ZEND_DO_ICALL;
 				} else {
 					return ZEND_DO_FCALL_BY_NAME;
@@ -4148,7 +4163,7 @@ ZEND_API uint8_t zend_get_call_op(const zend_op *init_op, const zend_function *f
 			}
 		} else if (!(CG(compiler_options) & ZEND_COMPILE_IGNORE_USER_FUNCTIONS)){
 			if (zend_execute_ex == execute_ex) {
-				if (!(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|no_discard))) {
+				if (!(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|no_discard))) {
 					return ZEND_DO_UCALL;
 				} else {
 					return ZEND_DO_FCALL_BY_NAME;
@@ -4997,7 +5012,7 @@ static uint32_t find_frameless_function_offset(uint32_t arity, const void *handl
 
 static const zend_frameless_function_info *find_frameless_function_info(const zend_ast_list *args, const zend_function *fbc, uint32_t type)
 {
-	if (zend_execute_internal) {
+	if (zend_execute_internal || (fbc->common.fn_flags & ZEND_ACC_DEPRECATED_PARAMETERS)) {
 		return NULL;
 	}
 
@@ -5649,7 +5664,7 @@ static zend_result zend_try_compile_special_func_ex(znode *result, zend_string *
 
 static zend_result zend_try_compile_special_func(znode *result, zend_string *lcname, zend_ast_list *args, const zend_function *fbc, uint32_t type, uint32_t lineno) /* {{{ */
 {
-	if (CG(compiler_options) & ZEND_COMPILE_NO_BUILTINS) {
+	if ((CG(compiler_options) & ZEND_COMPILE_NO_BUILTINS) || (fbc->common.fn_flags & ZEND_ACC_DEPRECATED_PARAMETERS)) {
 		return FAILURE;
 	}
 
@@ -8613,6 +8628,23 @@ static void zend_compile_params(zend_ast *ast, zend_ast *return_type_ast, uint32
 			opcode = ZEND_RECV;
 			default_node.op_type = IS_UNUSED;
 			zval_ptr_dtor(&default_node.u.constant);
+		}
+
+		if (attributes_ast) {
+			zend_attribute *attr = zend_get_parameter_attribute_str(
+				op_array->attributes, "deprecated", sizeof("deprecated") - 1, i);
+			if (attr) {
+				if (opcode == ZEND_RECV_INIT) {
+					op_array->fn_flags |= ZEND_ACC_DEPRECATED_PARAMETERS;
+				} else {
+					const char *message = "Cannot apply #[\\Deprecated] to a required or variadic parameter";
+					if (!zend_get_parameter_attribute_str(op_array->attributes,
+							"delayedtargetvalidation", sizeof("delayedtargetvalidation") - 1, i)) {
+						zend_error_noreturn(E_COMPILE_ERROR, "%s", message);
+					}
+					attr->validation_error = zend_string_init(message, strlen(message), false);
+				}
+			}
 		}
 
 		opline = zend_emit_op(NULL, opcode, NULL, &default_node);

@@ -681,6 +681,7 @@ add_op1_def:
 		case ZEND_SEND_VAR_NO_REF:
 		case ZEND_SEND_VAR_NO_REF_EX:
 		case ZEND_SEND_VAR_EX:
+		case ZEND_SEND_FORWARD_ARG:
 		case ZEND_SEND_FUNC_ARG:
 		case ZEND_SEND_REF:
 		case ZEND_SEND_UNPACK:

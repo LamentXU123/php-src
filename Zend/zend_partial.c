@@ -539,6 +539,8 @@ static zend_ast *zp_compile_forwarding_call(
 	}
 
 	/* Generate positional arguments */
+	bool forward_omissions = (function->common.fn_flags & ZEND_ACC_DEPRECATED_PARAMETERS)
+		|| (function->common.fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS);
 	for (uint32_t offset = 0; offset < argc; offset++) {
 		if (Z_ISUNDEF(argv[offset])) {
 			/* Argument was not passed. Pass its default value. */
@@ -553,6 +555,11 @@ static zend_ast *zp_compile_forwarding_call(
 			if (zp_get_param_default_value(&default_value, function, offset) == FAILURE) {
 				ZEND_ASSERT(EG(exception));
 				goto error;
+			}
+			if (forward_omissions) {
+				zval_ptr_dtor(&default_value);
+				args_ast = zend_ast_list_add(args_ast, zend_ast_create(ZEND_AST_FORWARD_ARG, NULL));
+				continue;
 			}
 			zend_ast *default_value_ast;
 			if (Z_TYPE(default_value) == IS_CONSTANT_AST) {
@@ -595,8 +602,12 @@ static zend_ast *zp_compile_forwarding_call(
 
 			args_ast = zend_ast_list_add(args_ast, zend_ast_create_zval(&value));
 		} else {
-			args_ast = zend_ast_list_add(args_ast, zend_ast_create(ZEND_AST_VAR,
-						zend_ast_create_zval_from_str(zend_string_copy(var_names->params[offset]))));
+			zend_ast *var = zend_ast_create(ZEND_AST_VAR,
+				zend_ast_create_zval_from_str(zend_string_copy(var_names->params[offset])));
+			if (forward_omissions && Z_IS_PLACEHOLDER_P(&argv[offset])) {
+				var = zend_ast_create(ZEND_AST_FORWARD_ARG, var);
+			}
+			args_ast = zend_ast_list_add(args_ast, var);
 		}
 	}
 	/* Use unpacking to pass extra named params */

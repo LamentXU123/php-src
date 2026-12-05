@@ -3277,6 +3277,7 @@ static zend_always_inline zend_result _zend_update_type_info(
 			}
 			break;
 		case ZEND_SEND_VAR_EX:
+		case ZEND_SEND_FORWARD_ARG:
 		case ZEND_SEND_FUNC_ARG:
 			if (ssa_op->op1_def >= 0) {
 				tmp = (t1 & MAY_BE_UNDEF)|MAY_BE_REF|MAY_BE_RC1|MAY_BE_RCN|MAY_BE_ANY|MAY_BE_ARRAY_KEY_ANY|MAY_BE_ARRAY_OF_ANY|MAY_BE_ARRAY_OF_REF;
@@ -3320,6 +3321,9 @@ static zend_always_inline zend_result _zend_update_type_info(
 
 			ce = NULL;
 			tmp = zend_fetch_arg_info_type(script, arg_info, &ce);
+			if (opline->opcode == ZEND_RECV_INIT && (op_array->fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS)) {
+				tmp |= MAY_BE_UNDEF;
+			}
 			if (ZEND_ARG_SEND_MODE(arg_info)) {
 				tmp |= MAY_BE_REF;
 				ce = NULL;

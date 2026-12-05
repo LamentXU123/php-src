@@ -1,5 +1,5 @@
 /* This is a generated file, edit test.stub.php instead.
- * Stub hash: b3c6209d96da50e9aa0e0dbd0ee5e9926d64be4d
+ * Stub hash: d57d5de4002d396ff0af9990a84f86783f823f2d
  * Has decl header: yes */
 
 #include "zend_constants.h"
@@ -35,6 +35,11 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_zend_test_deprecated, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_zend_test_deprecated_attr arginfo_zend_trigger_bailout
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_zend_test_deprecated_parameter, 0, 0, 0)
+	ZEND_ARG_INFO(0, legacy)
+	ZEND_ARG_INFO(0, value)
+ZEND_END_ARG_INFO()
 
 #define arginfo_zend_test_nodiscard arginfo_zend_trigger_bailout
 
@@ -406,6 +411,7 @@ static ZEND_FUNCTION(zend_test_forward_reference);
 static ZEND_FUNCTION(zend_test_compile_string);
 static ZEND_FUNCTION(zend_test_deprecated);
 static ZEND_FUNCTION(zend_test_deprecated_attr);
+static ZEND_FUNCTION(zend_test_deprecated_parameter);
 static ZEND_FUNCTION(zend_test_nodiscard);
 static ZEND_FUNCTION(zend_test_deprecated_nodiscard);
 static ZEND_FUNCTION(zend_test_child_init_count);
@@ -557,6 +563,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_RAW_FENTRY("zend_test_deprecated", zif_zend_test_deprecated, arginfo_zend_test_deprecated, ZEND_ACC_DEPRECATED)
 #endif
 	ZEND_FE(zend_test_deprecated_attr, arginfo_zend_test_deprecated_attr)
+	ZEND_FE(zend_test_deprecated_parameter, arginfo_zend_test_deprecated_parameter)
 	ZEND_FE(zend_test_nodiscard, arginfo_zend_test_nodiscard)
 	ZEND_FE(zend_test_deprecated_nodiscard, arginfo_zend_test_deprecated_nodiscard)
 	ZEND_FE(zend_test_child_init_count, arginfo_zend_test_child_init_count)

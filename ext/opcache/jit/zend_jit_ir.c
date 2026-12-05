@@ -10148,7 +10148,7 @@ static int zend_jit_check_undef_args(zend_jit_ctx *jit, const zend_op *opline)
 
 	ir_IF_TRUE_cold(if_may_have_undef);
 	jit_SET_EX_OPLINE(jit, opline);
-	ret = ir_CALL_1(IR_I32, ir_CONST_FC_FUNC(zend_handle_undef_args), call);
+	ret = ir_CALL_1(IR_I32, ir_CONST_FC_FUNC(zend_check_undef_args), call);
 	ir_GUARD_NOT(ret, jit_STUB_ADDR(jit, jit_stub_exception_handler));
 	ir_MERGE_WITH_EMPTY_FALSE(if_may_have_undef);
 
@@ -10260,7 +10260,7 @@ static int zend_jit_do_fcall(zend_jit_ctx *jit, const zend_op *opline, const zen
 				ir_GUARD_NOT(
 					ir_AND_U32(
 						ir_LOAD_U32(ir_ADD_OFFSET(func_ref, offsetof(zend_op_array, fn_flags))),
-						ir_CONST_U32(ZEND_ACC_DEPRECATED|ZEND_ACC_NODISCARD)),
+						ir_CONST_U32(ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|ZEND_ACC_NODISCARD)),
 					ir_CONST_ADDR(exit_addr));
 			}
 		}
@@ -10292,7 +10292,7 @@ static int zend_jit_do_fcall(zend_jit_ctx *jit, const zend_op *opline, const zen
 
 				if_deprecated_nodiscard = ir_IF(ir_AND_U32(
 						ir_LOAD_U32(ir_ADD_OFFSET(func_ref, offsetof(zend_op_array, fn_flags))),
-						ir_CONST_U32(ZEND_ACC_DEPRECATED|no_discard)));
+						ir_CONST_U32(ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|no_discard)));
 				ir_IF_TRUE_cold(if_deprecated_nodiscard);
 
 				ir_ref helper = ir_CONST_FC_FUNC(no_discard ? zend_jit_deprecated_nodiscard_helper : zend_jit_deprecated_helper);
@@ -10305,7 +10305,7 @@ static int zend_jit_do_fcall(zend_jit_ctx *jit, const zend_op *opline, const zen
 				ir_MERGE_WITH_EMPTY_FALSE(if_deprecated_nodiscard);
 			}
 		} else {
-			if (func->common.fn_flags & ZEND_ACC_DEPRECATED) {
+			if (func->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS)) {
 				ir_ref ret;
 
 				if (GCC_GLOBAL_REGS) {
@@ -11098,6 +11098,19 @@ static int zend_jit_recv_init(zend_jit_ctx *jit, const zend_op *opline, const ze
 	zval *zv = RT_CONSTANT(opline, opline->op2);
 	zend_jit_addr res_addr = ZEND_ADDR_MEM_ZVAL(ZREG_FP, opline->result.var);
 	ir_ref ref, if_fail, skip_path = IR_UNUSED;
+
+	if (op_array->fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS) {
+		zend_arg_info *arg_info = &op_array->arg_info[arg_num - 1];
+		if (ZEND_TYPE_IS_SET(arg_info->type)) {
+			ir_ref omitted = jit_if_Z_TYPE(jit, res_addr, IS_UNDEF);
+			ir_IF_FALSE(omitted);
+			if (!zend_jit_verify_arg_type(jit, opline, arg_info, may_throw, NULL)) {
+				return 0;
+			}
+			ir_MERGE_WITH_EMPTY_TRUE(omitted);
+		}
+		return 1;
+	}
 
 	if (JIT_G(trigger) == ZEND_JIT_ON_HOT_TRACE
 	 && JIT_G(current_frame)
