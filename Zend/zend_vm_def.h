@@ -4236,7 +4236,7 @@ ZEND_VM_HOT_HANDLER(131, ZEND_DO_FCALL_BY_NAME, ANY, ANY, SPEC(RETVAL,OBSERVER))
 
 	if (UNEXPECTED(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|no_discard))) {
 		if (fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS)) {
-			zend_deprecated_call(call);
+			zend_deprecated_call(call, opline->extended_value & ZEND_FCALL_FORWARDED_BY_PARTIAL);
 		}
 		if ((fbc->common.fn_flags & no_discard) && EG(exception) == NULL) {
 			zend_nodiscard_function(fbc);
@@ -4352,7 +4352,7 @@ ZEND_VM_HOT_HANDLER(60, ZEND_DO_FCALL, ANY, ANY, SPEC(RETVAL,OBSERVER))
 
 	if (UNEXPECTED(fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS|no_discard))) {
 		if (fbc->common.fn_flags & (ZEND_ACC_DEPRECATED|ZEND_ACC_DEPRECATED_PARAMETERS)) {
-			zend_deprecated_call(call);
+			zend_deprecated_call(call, opline->extended_value & ZEND_FCALL_FORWARDED_BY_PARTIAL);
 		}
 		if ((fbc->common.fn_flags & no_discard) && EG(exception) == NULL) {
 			zend_nodiscard_function(fbc);
@@ -5732,28 +5732,6 @@ ZEND_VM_HELPER(zend_verify_recv_arg_type_helper, ANY, ANY, zval *op_1)
 	ZEND_VM_NEXT_OPCODE();
 }
 
-/* Forward a positional argument from a partial, preserving an omitted slot
- * for the target's named-argument/default handling. */
-ZEND_VM_HANDLER(214, ZEND_SEND_FORWARD_ARG, CV|UNUSED, NUM)
-{
-	USE_OPLINE
-	zend_execute_data *call = EX(call);
-	zval *slot = ZEND_CALL_VAR(call, opline->result.var);
-	if (OP1_TYPE == IS_UNUSED || Z_ISUNDEF_P(EX_VAR(opline->op1.var))) {
-		ZVAL_UNDEF(slot);
-		ZEND_ADD_CALL_FLAG(call, ZEND_CALL_MAY_HAVE_UNDEF);
-	} else {
-		zval *var = EX_VAR(opline->op1.var);
-		if (ARG_SHOULD_BE_SENT_BY_REF(call->func, opline->op2.num)) {
-			ZVAL_MAKE_REF(var);
-			ZVAL_COPY(slot, var);
-		} else {
-			ZVAL_COPY_DEREF(slot, var);
-		}
-	}
-	ZEND_VM_NEXT_OPCODE();
-}
-
 ZEND_VM_HANDLER(213, ZEND_SEND_PLACEHOLDER, UNUSED, CONST|UNUSED|NUM)
 {
 	zval *arg;
@@ -5819,11 +5797,6 @@ ZEND_VM_HOT_HANDLER(64, ZEND_RECV_INIT, NUM, CONST)
 
 	arg_num = opline->op1.num;
 	param = EX_VAR(opline->result.var);
-	if (UNEXPECTED(EX(func)->common.fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS)
-			&& Z_ISUNDEF_P(param)) {
-		/* The target resolves the default for this omitted argument. */
-		ZEND_VM_NEXT_OPCODE();
-	}
 	if (arg_num > EX_NUM_ARGS()) {
 		zval *default_value = RT_CONSTANT(opline, opline->op2);
 

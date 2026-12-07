@@ -333,8 +333,7 @@ END_EXTERN_C()
 #define ZEND_TYPE_ASSERT                    211
 #define ZEND_CALLABLE_CONVERT_PARTIAL       212
 #define ZEND_SEND_PLACEHOLDER               213
-#define ZEND_SEND_FORWARD_ARG               214
 
-#define ZEND_VM_LAST_OPCODE                 214
+#define ZEND_VM_LAST_OPCODE                 213
 
 #endif

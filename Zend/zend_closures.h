@@ -27,6 +27,18 @@ BEGIN_EXTERN_C()
 #define ZEND_CLOSURE_OBJECT(op_array) \
 	((zend_object*)((char*)(op_array) - sizeof(zend_object)))
 
+/* One-based placeholder positions indexed by parameter of the original declaration.
+ * A zero position denotes a parameter already bound or omitted. */
+typedef struct {
+	const zend_function *source;
+	uint32_t refcount;
+	uint32_t slots[1];
+} zend_partial_deprecations;
+
+const zend_function *zend_get_partial_deprecation_source(const zend_function *func, const zend_partial_deprecations *map);
+const zend_partial_deprecations *zend_get_partial_deprecations(const zend_function *func);
+zend_partial_deprecations *zend_init_partial_deprecations(zend_object *obj, const zend_function *source);
+
 void zend_register_closure_ce(void);
 void zend_closure_bind_var(zend_object *closure_zobj, zend_string *var_name, zval *var);
 void zend_closure_bind_var_ex(zend_object *closure_zobj, uint32_t offset, zval *val);

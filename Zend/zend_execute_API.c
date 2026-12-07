@@ -1042,7 +1042,7 @@ cleanup_args:
 
 	if (UNEXPECTED(func->common.fn_flags & ZEND_ACC_DEPRECATED_PARAMETERS)) {
 		call->prev_execute_data = NULL;
-		zend_deprecated_call(call);
+		zend_deprecated_call(call, false);
 		if (UNEXPECTED(EG(exception))) {
 			goto cleanup_args;
 		}

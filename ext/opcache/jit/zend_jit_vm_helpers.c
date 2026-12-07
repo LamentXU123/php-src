@@ -234,7 +234,7 @@ bool ZEND_FASTCALL zend_jit_deprecated_helper(OPLINE_D)
 {
 	zend_execute_data *call = (zend_execute_data *) opline;
 
-	zend_deprecated_call(call);
+	zend_deprecated_call(call, EG(current_execute_data)->opline->extended_value & ZEND_FCALL_FORWARDED_BY_PARTIAL);
 
 	if (EG(exception)) {
 #ifndef HAVE_GCC_GLOBAL_REGS

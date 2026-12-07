@@ -11099,19 +11099,6 @@ static int zend_jit_recv_init(zend_jit_ctx *jit, const zend_op *opline, const ze
 	zend_jit_addr res_addr = ZEND_ADDR_MEM_ZVAL(ZREG_FP, opline->result.var);
 	ir_ref ref, if_fail, skip_path = IR_UNUSED;
 
-	if (op_array->fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS) {
-		zend_arg_info *arg_info = &op_array->arg_info[arg_num - 1];
-		if (ZEND_TYPE_IS_SET(arg_info->type)) {
-			ir_ref omitted = jit_if_Z_TYPE(jit, res_addr, IS_UNDEF);
-			ir_IF_FALSE(omitted);
-			if (!zend_jit_verify_arg_type(jit, opline, arg_info, may_throw, NULL)) {
-				return 0;
-			}
-			ir_MERGE_WITH_EMPTY_TRUE(omitted);
-		}
-		return 1;
-	}
-
 	if (JIT_G(trigger) == ZEND_JIT_ON_HOT_TRACE
 	 && JIT_G(current_frame)
 	 && TRACE_FRAME_NUM_ARGS(JIT_G(current_frame)) >= 0) {

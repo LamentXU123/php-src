@@ -1898,11 +1898,40 @@ ZEND_API ZEND_COLD void ZEND_FASTCALL zend_deprecated_function(const zend_functi
 	zend_string_release(message_suffix);
 }
 
-ZEND_API ZEND_COLD void ZEND_FASTCALL zend_deprecated_call(zend_execute_data *call)
+ZEND_COLD void zend_deprecated_parameter(const zend_function *func, uint32_t offset, zend_attribute *attr)
+{
+	zend_string *suffix;
+	if (format_deprecation_suffix(attr, func->common.scope, &suffix) == FAILURE) {
+		return;
+	}
+	zend_string *name = get_function_or_method_name(func);
+	zend_error(func->type == ZEND_INTERNAL_FUNCTION ? E_DEPRECATED : E_USER_DEPRECATED,
+		"%pS(): Passing argument #%" PRIu32 " ($%s) is deprecated%pS",
+		name, offset + 1, get_function_arg_name(func, offset + 1), suffix);
+	zend_string_release(name);
+	zend_string_release(suffix);
+}
+
+ZEND_API ZEND_COLD void ZEND_FASTCALL zend_deprecated_call(zend_execute_data *call, bool forwarded)
 {
 	const zend_function *func = call->func;
 	if (!(func->common.fn_flags & ZEND_ACC_DEPRECATED_PARAMETERS)) {
 		zend_deprecated_function(func);
+		return;
+	}
+
+	/* Closure::__invoke() forwards the arguments to the actual closure, which
+	 * reports the deprecation under the name of the original declaration. */
+	if ((func->common.fn_flags & ZEND_ACC_CALL_VIA_TRAMPOLINE) && func->common.scope == zend_ce_closure) {
+		return;
+	}
+	if (forwarded || (func->common.fn_flags & ZEND_ACC_DEPRECATED)) {
+		if ((ZEND_CALL_INFO(call) & ZEND_CALL_MAY_HAVE_UNDEF) && zend_handle_undef_args(call) == FAILURE) {
+			return;
+		}
+		if (func->common.fn_flags & ZEND_ACC_DEPRECATED) {
+			zend_deprecated_function(func);
+		}
 		return;
 	}
 
@@ -1925,33 +1954,21 @@ ZEND_API ZEND_COLD void ZEND_FASTCALL zend_deprecated_call(zend_execute_data *ca
 		}
 	}
 
-	if (func->common.fn_flags & ZEND_ACC_DEPRECATED) {
-		zend_deprecated_function(func);
-		if (EG(exception)) {
-			goto done;
-		}
-	}
-	for (uint32_t i = func->common.required_num_args; i < count; i++) {
-		if (omitted && zend_bitset_in(omitted, i)) {
+	const zend_partial_deprecations *map = zend_get_partial_deprecations(func);
+	const zend_function *source = zend_get_partial_deprecation_source(func, map);
+	uint32_t end = map ? source->common.num_args : count;
+	for (uint32_t i = source->common.required_num_args; i < end; i++) {
+		uint32_t slot = map ? map->slots[i] : i + 1;
+		if (!slot || slot > count || (omitted && zend_bitset_in(omitted, slot - 1))) {
 			continue;
 		}
 		zend_attribute *attr = zend_get_parameter_attribute_str(
-			func->common.attributes, "deprecated", sizeof("deprecated") - 1, i);
-		if (!attr || attr->validation_error) {
-			continue;
-		}
-		zend_string *suffix;
-		if (format_deprecation_suffix(attr, func->common.scope, &suffix) == FAILURE) {
-			break;
-		}
-		zend_string *name = get_function_or_method_name(func);
-		zend_error(func->type == ZEND_INTERNAL_FUNCTION ? E_DEPRECATED : E_USER_DEPRECATED,
-			"%pS(): Passing argument #%" PRIu32 " ($%s) is deprecated%pS",
-			name, i + 1, get_function_arg_name(func, i + 1), suffix);
-		zend_string_release(name);
-		zend_string_release(suffix);
-		if (EG(exception)) {
-			break;
+			source->common.attributes, "deprecated", sizeof("deprecated") - 1, i);
+		if (attr && !attr->validation_error) {
+			zend_deprecated_parameter(source, i, attr);
+			if (EG(exception)) {
+				break;
+			}
 		}
 	}
 done:
@@ -4780,7 +4797,6 @@ static void zend_unfinished_calls_gc(zend_execute_data *execute_data, zend_execu
 				case ZEND_SEND_VAL_EX:
 				case ZEND_SEND_VAR:
 				case ZEND_SEND_VAR_EX:
-				case ZEND_SEND_FORWARD_ARG:
 				case ZEND_SEND_FUNC_ARG:
 				case ZEND_SEND_REF:
 				case ZEND_SEND_VAR_NO_REF:
@@ -4920,7 +4936,6 @@ static void cleanup_unfinished_calls(zend_execute_data *execute_data, uint32_t o
 					case ZEND_SEND_VAL_EX:
 					case ZEND_SEND_VAR:
 					case ZEND_SEND_VAR_EX:
-					case ZEND_SEND_FORWARD_ARG:
 					case ZEND_SEND_FUNC_ARG:
 					case ZEND_SEND_REF:
 					case ZEND_SEND_VAR_NO_REF:
@@ -5740,9 +5755,6 @@ ZEND_API zend_result ZEND_FASTCALL zend_handle_undef_args(zend_execute_data *cal
 
 			const zend_op *opline = &op_array->opcodes[i];
 			if (EXPECTED(opline->opcode == ZEND_RECV_INIT)) {
-				if (op_array->fn_flags2 & ZEND_ACC2_FORWARD_ARG_OMISSIONS) {
-					continue;
-				}
 				zval *default_value = RT_CONSTANT(opline, opline->op2);
 				if (Z_OPT_TYPE_P(default_value) == IS_CONSTANT_AST) {
 					if (UNEXPECTED(!RUN_TIME_CACHE(op_array))) {

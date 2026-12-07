@@ -3966,21 +3966,6 @@ static uint32_t zend_compile_args_ex(
 			}
 		}
 
-		if (arg->kind == ZEND_AST_FORWARD_ARG) {
-			ZEND_ASSERT(!arg_name && !is_call_partial);
-			znode var;
-			if (arg->child[0]) {
-				zend_compile_expr(&var, arg->child[0]);
-				ZEND_ASSERT(var.op_type == IS_CV);
-			}
-			opline = zend_emit_op(NULL, ZEND_SEND_FORWARD_ARG, arg->child[0] ? &var : NULL, NULL);
-			opline->op2.num = arg_num;
-			opline->result.var = EX_NUM_TO_VAR(arg_num - 1);
-			CG(active_op_array)->fn_flags2 |= ZEND_ACC2_FORWARD_ARG_OMISSIONS;
-			may_have_undef = true;
-			continue;
-		}
-
 		if (arg->kind == ZEND_AST_PLACEHOLDER_ARG) {
 			if (uses_arg_unpack) {
 				zend_error_noreturn(E_COMPILE_ERROR,
@@ -4346,6 +4331,7 @@ static bool zend_compile_call_common(znode *result, zend_ast *args_ast, const ze
 	if (may_have_extra_named_args) {
 		opline->extended_value = ZEND_FCALL_MAY_HAVE_EXTRA_NAMED_PARAMS;
 	}
+	opline->extended_value |= args_ast->attr & ZEND_FCALL_FORWARDED_BY_PARTIAL;
 	opline->lineno = lineno;
 	zend_do_extended_fcall_end();
 	return false;

@@ -2632,13 +2632,6 @@ simple_list:
 			break;
 
 		/* 1 child node */
-		case ZEND_AST_FORWARD_ARG:
-			if (ast->child[0]) {
-				zend_ast_export_ex(str, ast->child[0], 0, indent);
-			} else {
-				APPEND_STR("/* omitted */");
-			}
-			break;
 		case ZEND_AST_VAR:
 			smart_str_appendc(str, '$');
 			zend_ast_export_var(str, ast->child[0], indent);

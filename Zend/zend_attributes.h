@@ -154,6 +154,8 @@ static zend_always_inline zend_attribute *zend_add_global_constant_attribute(zen
 }
 
 void zend_register_attribute_ce(void);
+void zend_deprecated_parameter(const zend_function *func, uint32_t offset, zend_attribute *attr);
+
 void zend_attributes_shutdown(void);
 
 void zend_sensitive_parameter_value_init(zend_object *obj, zval *value);

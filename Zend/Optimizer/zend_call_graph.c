@@ -145,7 +145,6 @@ ZEND_API void zend_analyze_calls(zend_arena **arena, zend_script *script, uint32
 			case ZEND_SEND_VAR_NO_REF_EX:
 			case ZEND_SEND_USER:
 			case ZEND_SEND_PLACEHOLDER:
-			case ZEND_SEND_FORWARD_ARG:
 				if (call_info) {
 					if (opline->op2_type == IS_CONST) {
 						call_info->named_args = true;
