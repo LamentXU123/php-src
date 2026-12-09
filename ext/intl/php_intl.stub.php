@@ -553,6 +553,10 @@ function normalizer_is_normalized(string $string, int $form = Normalizer::FORM_C
 
 function normalizer_get_raw_decomposition(string $string, int $form = Normalizer::FORM_C): ?string {}
 
+function normalizer_get_decomposition(string $string, int $form = Normalizer::FORM_C): ?string {}
+
+function normalizer_get_combining_class(string $string, int $form = Normalizer::FORM_C): ?int {}
+
 /* resourceboundle */
 
 function resourcebundle_create(?string $locale, ?string $bundle, bool $fallback = true): ?ResourceBundle {}

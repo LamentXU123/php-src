@@ -284,47 +284,97 @@ PHP_INTL_FUNCTION_WITH_ERROR_RESET(normalizer_is_normalized)
 }
 /* }}} */
 
-/* {{{ Returns the Decomposition_Mapping property for the given UTF-8 encoded code point. */
-PHP_INTL_FUNCTION_WITH_ERROR_RESET(normalizer_get_raw_decomposition)
+static bool intl_normalizer_parse_codepoint(zend_execute_data *execute_data, UChar32 &codepoint, zend_long &form)
 {
-	char* input = NULL;
-	size_t input_length = 0;
-
-	UChar32 codepoint = -1;
-	int32_t offset = 0;
-
-	UErrorCode status = U_ZERO_ERROR;
-	const icu::Normalizer2 *norm;
-	icu::UnicodeString decomposition;
-
-	zend_long form = NORMALIZER_DEFAULT;
-
+	char *input;
+	size_t input_length;
 
 	ZEND_PARSE_PARAMETERS_START(1, 2)
 		Z_PARAM_STRING(input, input_length)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_LONG(form)
-	ZEND_PARSE_PARAMETERS_END();
+	ZEND_PARSE_PARAMETERS_END_EX(return false);
 
-	norm = intl_get_normalizer(form, &status);
-
+	int32_t offset = 0;
 	U8_NEXT(input, offset, input_length, codepoint);
 	if (UNEXPECTED((size_t)offset != input_length)) {
-		intl_error_set_code(NULL, U_ILLEGAL_ARGUMENT_ERROR);
-		intl_error_set_custom_msg(NULL, "Input string must be exactly one UTF-8 encoded code point long.");
+		intl_error_set(NULL, U_ILLEGAL_ARGUMENT_ERROR, "Input string must be exactly one UTF-8 encoded code point long.");
+		return false;
+	}
+
+	if (UNEXPECTED(codepoint < 0)) {
+		intl_error_set(NULL, U_ILLEGAL_ARGUMENT_ERROR, "Code point out of range");
+		return false;
+	}
+
+	return true;
+}
+
+/* {{{ Returns the Decomposition_Mapping property for the given UTF-8 encoded code point. */
+PHP_INTL_FUNCTION_WITH_ERROR_RESET(normalizer_get_raw_decomposition)
+{
+	UChar32 codepoint;
+	zend_long form = NORMALIZER_DEFAULT;
+	if (!intl_normalizer_parse_codepoint(execute_data, codepoint, form)) {
 		return;
 	}
 
-	if (UNEXPECTED((codepoint < UCHAR_MIN_VALUE) || (codepoint > UCHAR_MAX_VALUE))) {
-		intl_error_set_code(NULL, U_ILLEGAL_ARGUMENT_ERROR);
-		intl_error_set_custom_msg(NULL, "Code point out of range");
-		return;
-	}
-
+	UErrorCode status = U_ZERO_ERROR;
+	const icu::Normalizer2 *norm = intl_get_normalizer(form, &status);
+	icu::UnicodeString decomposition;
 	if (norm != NULL && !norm->getRawDecomposition(codepoint, decomposition)) {
 		RETURN_NULL();
 	}
 
 	RETVAL_NEW_STR(intl_convert_utf16_to_utf8(decomposition.getBuffer(), decomposition.length(), &status));
+}
+/* }}} */
+
+static const icu::Normalizer2 *intl_normalizer_for_codepoint(zend_execute_data *execute_data, UChar32 &codepoint)
+{
+	zend_long form = NORMALIZER_DEFAULT;
+	if (!intl_normalizer_parse_codepoint(execute_data, codepoint, form)) {
+		return nullptr;
+	}
+
+	UErrorCode status = U_ZERO_ERROR;
+	const icu::Normalizer2 *norm = intl_get_normalizer(form, &status);
+	if (UNEXPECTED(status == U_ILLEGAL_ARGUMENT_ERROR)) {
+		zend_argument_value_error(2, "must be a valid normalization form");
+	} else if (UNEXPECTED(U_FAILURE(status))) {
+		intl_error_set(NULL, status, "Could not get normalizer");
+	}
+	return norm;
+}
+
+/* {{{ Get the recursively decomposed mapping of a code point. */
+PHP_INTL_FUNCTION_WITH_ERROR_RESET(normalizer_get_decomposition)
+{
+	UChar32 codepoint;
+	const icu::Normalizer2 *norm = intl_normalizer_for_codepoint(execute_data, codepoint);
+	icu::UnicodeString decomposition;
+	if (!norm || !norm->getDecomposition(codepoint, decomposition)) {
+		RETURN_NULL();
+	}
+
+	UErrorCode status = U_ZERO_ERROR;
+	zend_string *result = intl_convert_utf16_to_utf8(decomposition.getBuffer(), decomposition.length(), &status);
+	if (!result) {
+		intl_error_set(NULL, status, "Could not convert decomposition to UTF-8");
+		RETURN_NULL();
+	}
+	RETURN_STR(result);
+}
+/* }}} */
+
+/* {{{ Get the canonical combining class of a code point. */
+PHP_INTL_FUNCTION_WITH_ERROR_RESET(normalizer_get_combining_class)
+{
+	UChar32 codepoint;
+	const icu::Normalizer2 *norm = intl_normalizer_for_codepoint(execute_data, codepoint);
+	if (!norm) {
+		RETURN_NULL();
+	}
+	RETURN_LONG(norm->getCombiningClass(codepoint));
 }
 /* }}} */

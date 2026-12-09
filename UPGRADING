@@ -176,6 +176,11 @@ PHP 8.7 UPGRADE NOTES
 ========================================
 
 - Intl:
+  . Added Normalizer::getDecomposition() and normalizer_get_decomposition()
+    to retrieve the fully decomposed mapping of one UTF-8 code point for the
+    specified normalization form. They return null when there is no mapping.
+  . Added Normalizer::getCombiningClass() and normalizer_get_combining_class()
+    to retrieve the canonical combining class of one UTF-8 code point.
   . Added Transliterator::toRules() and transliterator_to_rules() to export
     rules that can be used to recreate a transliterator. The optional
     $escapeUnprintable argument escapes unprintable characters when true.

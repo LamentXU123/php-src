@@ -42,4 +42,10 @@ class Normalizer
      * @alias normalizer_get_raw_decomposition
      */
     public static function getRawDecomposition(string $string, int $form = Normalizer::FORM_C): ?string {}
+
+    /** @alias normalizer_get_decomposition */
+    public static function getDecomposition(string $string, int $form = Normalizer::FORM_C): ?string {}
+
+    /** @alias normalizer_get_combining_class */
+    public static function getCombiningClass(string $string, int $form = Normalizer::FORM_C): ?int {}
 }

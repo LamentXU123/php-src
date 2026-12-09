@@ -1,5 +1,5 @@
 /* This is a generated file, edit php_intl.stub.php instead.
- * Stub hash: 6b12eb8bf5e5d4ee711710902632c4091eaa7d5b */
+ * Stub hash: 234439cbe95c830bc6d283a87410322a95e6817a */
 
 #include "zend_attributes.h"
 #include "zend_constants.h"
@@ -678,6 +678,13 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_normalizer_get_raw_decomposition
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, form, IS_LONG, 0, "Normalizer::FORM_C")
 ZEND_END_ARG_INFO()
 
+#define arginfo_normalizer_get_decomposition arginfo_normalizer_get_raw_decomposition
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_normalizer_get_combining_class, 0, 1, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(0, string, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, form, IS_LONG, 0, "Normalizer::FORM_C")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_resourcebundle_create, 0, 2, ResourceBundle, 1)
 	ZEND_ARG_TYPE_INFO(0, locale, IS_STRING, 1)
 	ZEND_ARG_TYPE_INFO(0, bundle, IS_STRING, 1)
@@ -998,6 +1005,8 @@ ZEND_FUNCTION(msgfmt_get_error_message);
 ZEND_FUNCTION(normalizer_normalize);
 ZEND_FUNCTION(normalizer_is_normalized);
 ZEND_FUNCTION(normalizer_get_raw_decomposition);
+ZEND_FUNCTION(normalizer_get_decomposition);
+ZEND_FUNCTION(normalizer_get_combining_class);
 ZEND_FUNCTION(resourcebundle_create);
 ZEND_FUNCTION(resourcebundle_get);
 ZEND_FUNCTION(resourcebundle_count);
@@ -1195,6 +1204,8 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(normalizer_normalize, arginfo_normalizer_normalize)
 	ZEND_FE(normalizer_is_normalized, arginfo_normalizer_is_normalized)
 	ZEND_FE(normalizer_get_raw_decomposition, arginfo_normalizer_get_raw_decomposition)
+	ZEND_FE(normalizer_get_decomposition, arginfo_normalizer_get_decomposition)
+	ZEND_FE(normalizer_get_combining_class, arginfo_normalizer_get_combining_class)
 	ZEND_FE(resourcebundle_create, arginfo_resourcebundle_create)
 	ZEND_FE(resourcebundle_get, arginfo_resourcebundle_get)
 	ZEND_FE(resourcebundle_count, arginfo_resourcebundle_count)
