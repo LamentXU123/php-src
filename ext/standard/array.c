@@ -4521,16 +4521,18 @@ PHP_FUNCTION(array_key_first)
 /* {{{ Get the key of the last element of the array */
 PHP_FUNCTION(array_key_last)
 {
-	zval *stack;    /* Input stack */
-	HashPosition pos;
+	HashTable *array;
 
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_ARRAY(stack)
+		Z_PARAM_ARRAY_HT(array)
 	ZEND_PARSE_PARAMETERS_END();
 
-	HashTable *target_hash = Z_ARRVAL_P (stack);
-	zend_hash_internal_pointer_end_ex(target_hash, &pos);
-	zend_hash_get_current_key_zval_ex(target_hash, return_value, &pos);
+	ZEND_HASH_REVERSE_FOREACH_KEY(array, zend_ulong num_key, zend_string *key) {
+		if (key) {
+			RETURN_STR_COPY(key);
+		}
+		RETURN_LONG(num_key);
+	} ZEND_HASH_FOREACH_END();
 }
 /* }}} */
 
