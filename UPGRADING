@@ -129,11 +129,13 @@ PHP 8.7 UPGRADE NOTES
     while formatNumeric() always uses a numeric form. combineDateAndTime()
     combines already formatted date and time strings according to the locale.
     The constructor accepts an optional NumberFormatter to customize numeric
-    output; subsequent configuration changes to that object are reflected in
-    formatting results. Styles, capitalization contexts, and units are selected
-    using the IntlRelativeDateTimeFormatterStyle,
+    output. getNumberFormatter() returns the supplied object or the default
+    formatter. Changes to that object affect subsequent formatting results.
+    Styles, capitalization contexts, and units are selected using the
+    IntlRelativeDateTimeFormatterStyle,
     IntlRelativeDateTimeFormatterCapitalization, and
-    IntlRelativeDateTimeFormatterUnit enums, respectively.
+    IntlRelativeDateTimeFormatterUnit enums, respectively. getFormatStyle() and
+    getCapitalizationContext() return the configured enum cases.
     RFC: https://wiki.php.net/rfc/reldateformatter
   . Locale::acceptFromHttp() and locale_accept_from_http() now accept an
     optional $availableLocales array argument. When given, the

@@ -67,7 +67,8 @@ PHP                                                                        NEWS
   . Added Collator::getRules() and collator_get_rules(). (Weilin Du)
   . Added IntlRelativeDateTimeFormatter for locale-aware relative date and time
     formatting, with enums for styles, capitalization contexts, and units.
-    (Weilin Du)
+    Use getFormatStyle(), getCapitalizationContext(), and getNumberFormatter()
+    to read the formatter's settings. (Weilin Du)
   . Added Transliterator::toRules() and transliterator_to_rules().
     (Weilin Du, David Carlier)
   . Fixed Collator attribute and strength methods not rejecting an

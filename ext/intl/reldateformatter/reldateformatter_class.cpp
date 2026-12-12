@@ -503,6 +503,100 @@ PHP_METHOD(IntlRelativeDateTimeFormatter, combineDateAndTime)
 	RETURN_STR(result);
 }
 
+static IntlRelativeDateTimeFormatter_object *reldateformatter_get_initialized_object(zval *object)
+{
+	IntlRelativeDateTimeFormatter_object *obj = Z_INTL_RELDATEFORMATTER_P(object);
+	intl_errors_reset(RELDATEFORMATTER_ERROR_P(obj));
+	if (RELDATEFORMATTER_OBJECT(obj) == nullptr) {
+		zend_throw_error(NULL, "Found unconstructed IntlRelativeDateTimeFormatter");
+		return nullptr;
+	}
+	return obj;
+}
+
+PHP_METHOD(IntlRelativeDateTimeFormatter, getFormatStyle)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	IntlRelativeDateTimeFormatter_object *obj = reldateformatter_get_initialized_object(ZEND_THIS);
+	if (!obj) {
+		RETURN_THROWS();
+	}
+
+	zend_enum_IntlRelativeDateTimeFormatterStyle style;
+	switch (RELDATEFORMATTER_OBJECT(obj)->formatter->getFormatStyle()) {
+		case UDAT_STYLE_LONG:
+			style = ZEND_ENUM_IntlRelativeDateTimeFormatterStyle_Long;
+			break;
+		case UDAT_STYLE_SHORT:
+			style = ZEND_ENUM_IntlRelativeDateTimeFormatterStyle_Short;
+			break;
+		case UDAT_STYLE_NARROW:
+			style = ZEND_ENUM_IntlRelativeDateTimeFormatterStyle_Narrow;
+			break;
+		default:
+			ZEND_UNREACHABLE();
+	}
+	RETURN_OBJ_COPY(zend_enum_get_case_by_id(reldateformatter_style_ce, style));
+}
+
+PHP_METHOD(IntlRelativeDateTimeFormatter, getCapitalizationContext)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	IntlRelativeDateTimeFormatter_object *obj = reldateformatter_get_initialized_object(ZEND_THIS);
+	if (!obj) {
+		RETURN_THROWS();
+	}
+
+	/* BeginningOfSentence is applied by the PHP wrapper. */
+	zend_enum_IntlRelativeDateTimeFormatterCapitalization context;
+	switch (obj->capitalization_context) {
+		case UDISPCTX_CAPITALIZATION_NONE:
+			context = ZEND_ENUM_IntlRelativeDateTimeFormatterCapitalization_None;
+			break;
+		case UDISPCTX_CAPITALIZATION_FOR_MIDDLE_OF_SENTENCE:
+			context = ZEND_ENUM_IntlRelativeDateTimeFormatterCapitalization_MiddleOfSentence;
+			break;
+		case UDISPCTX_CAPITALIZATION_FOR_BEGINNING_OF_SENTENCE:
+			context = ZEND_ENUM_IntlRelativeDateTimeFormatterCapitalization_BeginningOfSentence;
+			break;
+		case UDISPCTX_CAPITALIZATION_FOR_UI_LIST_OR_MENU:
+			context = ZEND_ENUM_IntlRelativeDateTimeFormatterCapitalization_UiListAndMenu;
+			break;
+		case UDISPCTX_CAPITALIZATION_FOR_STANDALONE:
+			context = ZEND_ENUM_IntlRelativeDateTimeFormatterCapitalization_Standalone;
+			break;
+		default:
+			ZEND_UNREACHABLE();
+	}
+	RETURN_OBJ_COPY(zend_enum_get_case_by_id(reldateformatter_capitalization_ce, context));
+}
+
+PHP_METHOD(IntlRelativeDateTimeFormatter, getNumberFormatter)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	IntlRelativeDateTimeFormatter_object *obj = reldateformatter_get_initialized_object(ZEND_THIS);
+	if (!obj) {
+		RETURN_THROWS();
+	}
+	if (obj->number_formatter != nullptr) {
+		RETURN_OBJ_COPY(obj->number_formatter);
+	}
+
+	object_init_ex(return_value, NumberFormatter_ce_ptr);
+	NumberFormatter_object *number_formatter = Z_INTL_NUMBERFORMATTER_P(return_value);
+	FORMATTER_OBJECT(number_formatter) = RELDATEFORMATTER_OBJECT(obj)->formatter->getNumberFormat().clone();
+	if (FORMATTER_OBJECT(number_formatter) == nullptr) {
+		zend_throw_error(NULL, "Failed to clone NumberFormatter");
+		RETURN_THROWS();
+	}
+	obj->number_formatter = Z_OBJ_P(return_value);
+	GC_ADDREF(obj->number_formatter);
+	obj->number_formatter_version = number_formatter->configuration_version;
+}
+
 PHP_METHOD(IntlRelativeDateTimeFormatter, getErrorCode)
 {
 	ZEND_PARSE_PARAMETERS_NONE();

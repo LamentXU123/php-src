@@ -59,6 +59,12 @@ final class IntlRelativeDateTimeFormatter
 
     public function combineDateAndTime(string $relativeDate, string $time): string|false {}
 
+    public function getFormatStyle(): IntlRelativeDateTimeFormatterStyle {}
+
+    public function getCapitalizationContext(): IntlRelativeDateTimeFormatterCapitalization {}
+
+    public function getNumberFormatter(): NumberFormatter {}
+
     public function getErrorCode(): int {}
 
     public function getErrorMessage(): string {}

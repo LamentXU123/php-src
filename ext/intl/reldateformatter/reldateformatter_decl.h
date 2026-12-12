@@ -1,8 +1,8 @@
 /* This is a generated file, edit reldateformatter.stub.php instead.
- * Stub hash: af29fb1710109d93ee24e216619e601ff7c72f81 */
+ * Stub hash: 8348f3e2a2dfbc2aaf4a56840e9be03731bda32b */
 
-#ifndef ZEND_RELDATEFORMATTER_DECL_af29fb1710109d93ee24e216619e601ff7c72f81_H
-#define ZEND_RELDATEFORMATTER_DECL_af29fb1710109d93ee24e216619e601ff7c72f81_H
+#ifndef ZEND_RELDATEFORMATTER_DECL_8348f3e2a2dfbc2aaf4a56840e9be03731bda32b_H
+#define ZEND_RELDATEFORMATTER_DECL_8348f3e2a2dfbc2aaf4a56840e9be03731bda32b_H
 
 typedef enum zend_enum_IntlRelativeDateTimeFormatterStyle {
 	ZEND_ENUM_IntlRelativeDateTimeFormatterStyle_Long = 1,
@@ -36,4 +36,4 @@ typedef enum zend_enum_IntlRelativeDateTimeFormatterUnit {
 	ZEND_ENUM_IntlRelativeDateTimeFormatterUnit_Saturday = 15,
 } zend_enum_IntlRelativeDateTimeFormatterUnit;
 
-#endif /* ZEND_RELDATEFORMATTER_DECL_af29fb1710109d93ee24e216619e601ff7c72f81_H */
+#endif /* ZEND_RELDATEFORMATTER_DECL_8348f3e2a2dfbc2aaf4a56840e9be03731bda32b_H */

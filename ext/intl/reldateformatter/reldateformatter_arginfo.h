@@ -1,5 +1,5 @@
 /* This is a generated file, edit reldateformatter.stub.php instead.
- * Stub hash: af29fb1710109d93ee24e216619e601ff7c72f81
+ * Stub hash: 8348f3e2a2dfbc2aaf4a56840e9be03731bda32b
  * Has decl header: yes */
 
 #include "zend_enum.h"
@@ -23,6 +23,15 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_IntlRelativeDateTimeFormat
 	ZEND_ARG_TYPE_INFO(0, time, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_IntlRelativeDateTimeFormatter_getFormatStyle, 0, 0, IntlRelativeDateTimeFormatterStyle, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_IntlRelativeDateTimeFormatter_getCapitalizationContext, 0, 0, IntlRelativeDateTimeFormatterCapitalization, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_IntlRelativeDateTimeFormatter_getNumberFormatter, 0, 0, NumberFormatter, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_IntlRelativeDateTimeFormatter_getErrorCode, 0, 0, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
@@ -33,6 +42,9 @@ ZEND_METHOD(IntlRelativeDateTimeFormatter, __construct);
 ZEND_METHOD(IntlRelativeDateTimeFormatter, format);
 ZEND_METHOD(IntlRelativeDateTimeFormatter, formatNumeric);
 ZEND_METHOD(IntlRelativeDateTimeFormatter, combineDateAndTime);
+ZEND_METHOD(IntlRelativeDateTimeFormatter, getFormatStyle);
+ZEND_METHOD(IntlRelativeDateTimeFormatter, getCapitalizationContext);
+ZEND_METHOD(IntlRelativeDateTimeFormatter, getNumberFormatter);
 ZEND_METHOD(IntlRelativeDateTimeFormatter, getErrorCode);
 ZEND_METHOD(IntlRelativeDateTimeFormatter, getErrorMessage);
 
@@ -41,6 +53,9 @@ static const zend_function_entry class_IntlRelativeDateTimeFormatter_methods[] =
 	ZEND_ME(IntlRelativeDateTimeFormatter, format, arginfo_class_IntlRelativeDateTimeFormatter_format, ZEND_ACC_PUBLIC)
 	ZEND_ME(IntlRelativeDateTimeFormatter, formatNumeric, arginfo_class_IntlRelativeDateTimeFormatter_formatNumeric, ZEND_ACC_PUBLIC)
 	ZEND_ME(IntlRelativeDateTimeFormatter, combineDateAndTime, arginfo_class_IntlRelativeDateTimeFormatter_combineDateAndTime, ZEND_ACC_PUBLIC)
+	ZEND_ME(IntlRelativeDateTimeFormatter, getFormatStyle, arginfo_class_IntlRelativeDateTimeFormatter_getFormatStyle, ZEND_ACC_PUBLIC)
+	ZEND_ME(IntlRelativeDateTimeFormatter, getCapitalizationContext, arginfo_class_IntlRelativeDateTimeFormatter_getCapitalizationContext, ZEND_ACC_PUBLIC)
+	ZEND_ME(IntlRelativeDateTimeFormatter, getNumberFormatter, arginfo_class_IntlRelativeDateTimeFormatter_getNumberFormatter, ZEND_ACC_PUBLIC)
 	ZEND_ME(IntlRelativeDateTimeFormatter, getErrorCode, arginfo_class_IntlRelativeDateTimeFormatter_getErrorCode, ZEND_ACC_PUBLIC)
 	ZEND_ME(IntlRelativeDateTimeFormatter, getErrorMessage, arginfo_class_IntlRelativeDateTimeFormatter_getErrorMessage, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
